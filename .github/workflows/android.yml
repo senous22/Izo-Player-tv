@@ -1,4 +1,4 @@
-
+د
 name: Build Izo Player APK
 
 on:
@@ -25,18 +25,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
+      - name: Extract and build
         run: |
           mkdir source
-          unzip -o Izo_Player_Android_Starter_v0_1.zip -d source
-
-      - name: Build APK
-        working-directory: source
-        run: gradle --no-daemon assembleDebug
+          ZIP=$(find . -maxdepth 1 -type f -name '*.zip' | head -n 1)
+          test -n "$ZIP"
+          unzip -o "$ZIP" -d source
+          SETTINGS=$(find source -name settings.gradle.kts -print -quit)
+          test -n "$SETTINGS"
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Izo-Player-APK
-          path: source/app/build/outputs/apk/debug/*.apk
+          path: source/**/app/build/outputs/apk/debug/*.apk
           
